@@ -1,11 +1,15 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string_view>
+
 #include "spell.hpp"
 
 namespace combat
 {
+
+class IAttackStyle;
 
 class Fighter
 {
@@ -24,6 +28,10 @@ private:
     // Композиция: заклинание принадлежит бойцу и живёт ровно столько же
     Spell m_spell;
 
+    // Объект поведения: стиль атаки. Боец хранит его в unique_ptr на интерфейс
+    // и не знает, какая реализация подставлена, — поведение меняется подменой объекта.
+    std::unique_ptr<IAttackStyle> m_attackStyle;
+
 public:
     Fighter(std::int32_t id, std::int32_t health, std::int32_t mana, std::int32_t actionPoints,
             std::string_view spellName, std::int32_t spellCost,
@@ -35,7 +43,15 @@ public:
     Fighter& operator=(const Fighter&) = delete;
     Fighter& operator=(Fighter&&) = delete;
 
-    ~Fighter();
+    ~Fighter() noexcept;
+
+    // Динамическое конфигурирование: подмена объекта поведения во время работы.
+    void SetAttackStyle(std::unique_ptr<IAttackStyle> style);
+
+    [[nodiscard]] std::string_view AttackStyleName() const;
+
+    // Атака другого бойца: урон считает объект поведения.
+    void Attack(Fighter& target);
 
     [[nodiscard]] std::int32_t GetId() const;
     [[nodiscard]] std::int32_t GetHealth() const;
@@ -48,8 +64,9 @@ public:
     // Содержательный метод 1: получение урона с проверкой (здоровье >= 0)
     void TakeDamage(std::int32_t amount);
 
-    // Содержательный метод 2: применение своего заклинания с проверкой (хватает ли маны)
-    [[nodiscard]] bool CastSpell();
+    // Содержательный метод 2: применение своего заклинания.
+    // Правило (не хватает маны) нарушается исключением NotEnoughManaError.
+    void CastSpell();
 
     // Содержательный метод 3: восстановление ресурсов предметами.
     // Правила: здоровье и мана не бывают отрицательными и не превышают максимумы.

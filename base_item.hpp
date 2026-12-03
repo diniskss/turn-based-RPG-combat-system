@@ -38,7 +38,11 @@ public:
     BaseItem() = delete;
 
     // Виртуальный деструктор: наследник может уничтожаться через указатель на базовый класс.
-    virtual ~BaseItem();
+    virtual ~BaseItem() noexcept;
+
+    // Невиртуальный метод: версия выбирается при компиляции по типу указателя или
+    // ссылки (раннее связывание). Наследники могут скрыть его своим методом.
+    [[nodiscard]] std::string_view GetKind() const;
 
     // Чисто виртуальный: у каждого наследника своя логика применения.
     virtual void Apply(Fighter& target) const = 0;
@@ -59,8 +63,8 @@ public:
     [[nodiscard]] Effect& GetEffect();
 
     // this: предмет передаёт себя (*this) инвентарю, а инвентарь кладёт его копию.
-    // Возвращает false, если инвентарь полон и копия не поместилась.
-    [[nodiscard]] bool StoreCopyIn(Inventory& inventory) const;
+    // Полный инвентарь создаёт исключение InventoryFullError.
+    void StoreCopyIn(Inventory& inventory) const;
 
     // Статический метод: вызывается без объекта и работает только со статическим полем.
     [[nodiscard]] static std::int32_t GetCreatedCount();
