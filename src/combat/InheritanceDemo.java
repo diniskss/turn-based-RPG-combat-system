@@ -100,8 +100,8 @@ public final class InheritanceDemo {
                 + (twin.getClass() == baseReference.getClass()));
 
         // this: предмет передаёт себя (this) инвентарю, инвентарь кладёт его копию.
-        boolean stored = baseReference.storeCopyIn(stash);
-        System.out.println("copy stored in the inventory: " + stored);
+        baseReference.storeCopyIn(stash);   // полный инвентарь создаёт InventoryFullException
+        System.out.println("copy stored in the inventory");
     }
 
     /** 5. equals и hashCode: сравнение по содержимому. */
@@ -133,8 +133,7 @@ public final class InheritanceDemo {
         // indexOf и substring разбирают код, equals выбирает наследника.
         BaseItem parsed = makeItemFromCode(itemCode);
         System.out.println("parsed: " + parsed.describe());
-        boolean parsedStored = stash.add(parsed);
-        System.out.println("parsed item stored: " + parsedStored);
+        stash.add(parsed);   // полный инвентарь создаёт InventoryFullException
 
         BaseItem unknown = makeItemFromCode("scroll:Fire Scroll:10:Burning:2");
         System.out.println("unknown item type gives null: " + (unknown == null));
@@ -146,13 +145,16 @@ public final class InheritanceDemo {
         }
 
         // Правило: в инвентаре не больше Inventory.MAX_CAPACITY предметов.
-        Weapon spare = new Weapon("Spare Sword", 1, new Effect("None", 0));
+        // Нарушение правила создаёт исключение: перехватываем там, где понятно, что делать.
         while (!stash.isFull()) {
             stash.add(new Consumable("Small Potion", 5, new Effect("None", 0)));
         }
-        boolean accepted = stash.add(spare);
-        System.out.println("adding to a full inventory accepted: " + accepted
-                + " (the rejected item is not destroyed: the reference stays with the caller)");
+        try {
+            stash.add(new Weapon("Spare Sword", 1, new Effect("None", 0)));
+        } catch (InventoryFullException e) {
+            System.out.println("caught InventoryFullException: " + e.getMessage()
+                    + " (the spare item stays with the caller)");
+        }
 
         // Сравнение (compareTo): сортировка по названию.
         stash.sortByName();

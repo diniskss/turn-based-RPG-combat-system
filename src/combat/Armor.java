@@ -1,7 +1,7 @@
 package combat;
 
-/** Броня: повышает защиту бойца. */
-public class Armor extends BaseItem {
+/** Броня: повышает защиту бойца. Реализует интерфейс Equipable. */
+public class Armor extends BaseItem implements Equipable {
     private final int defenseBonus;
 
     /** Конструктор по умолчанию: тканевая рубаха новичка. */
@@ -31,6 +31,19 @@ public class Armor extends BaseItem {
     public void apply(Fighter target) {
         System.out.println("[Armor] '" + getName() + "' is applied to fighter " + target.getId());
         target.increaseDefense(defenseBonus);
+    }
+
+    /** Контракт интерфейса Equipable: надеть броню на бойца. */
+    @Override
+    public void equip(Fighter bearer) {
+        System.out.println("[Armor] '" + getName() + "' is equipped by fighter " + bearer.getId());
+        bearer.increaseDefense(defenseBonus);
+    }
+
+    /** Вид предмета: версия наследника выбирается во время работы (позднее связывание). */
+    @Override
+    public String getKind() {
+        return "armor";
     }
 
     /** Полностью заменяет описание базового класса — без вызова super.describe(). */

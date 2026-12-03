@@ -6,8 +6,10 @@ import java.util.Objects;
  * Абстрактный базовый класс иерархии предметов.
  * Создать объект BaseItem нельзя: в нём есть абстрактные методы.
  * Существуют только наследники: {@link Weapon}, {@link Armor}, {@link Consumable}.
+ *
+ * Реализует стандартный интерфейс Comparable: предметы можно упорядочить по названию.
  */
-public abstract class BaseItem {
+public abstract class BaseItem implements Comparable<BaseItem> {
     /** Способ копирования вложенного эффекта. */
     public enum CopyMode {
         /** Свой экземпляр эффекта. */
@@ -59,6 +61,26 @@ public abstract class BaseItem {
         return header() + ", effect: " + effect;
     }
 
+    /**
+     * Все обычные методы в Java виртуальны, поэтому для экземплярных методов
+     * раннего связывания нет. Раннее связывание дают static-методы: они
+     * выбираются при компиляции по имени класса, а не по типу объекта.
+     */
+    public static String category() {
+        return "item";
+    }
+
+    /** Как называется предмет (вид): у каждого наследника своя версия. */
+    public String getKind() {
+        return "item";
+    }
+
+    /** Контракт стандартного интерфейса Comparable: упорядочение по названию. */
+    @Override
+    public int compareTo(BaseItem other) {
+        return name.compareTo(other.name);
+    }
+
     public int getItemNumber() {
         return itemNumber;
     }
@@ -72,8 +94,8 @@ public abstract class BaseItem {
     }
 
     /** this: предмет передаёт себя (this) инвентарю, а инвентарь кладёт его копию. */
-    public boolean storeCopyIn(Inventory inventory) {
-        return inventory.addClone(this);
+    public void storeCopyIn(Inventory inventory) {
+        inventory.addClone(this);
     }
 
     /** Статический метод: вызывается без объекта и работает только со статическим полем. */
