@@ -6,12 +6,15 @@
 #include <string_view>
 
 #include "base_item.hpp"
+#include "i_equipable.hpp"
 
 namespace combat
 {
 
 // Оружие: повышает атаку бойца.
-class Weapon : public BaseItem
+// Множественное наследование: состояние и поведение — от абстрактного класса
+// BaseItem, контракт «можно экипировать» — от интерфейса IEquipable.
+class Weapon : public BaseItem, public IEquipable
 {
 private:
     std::int32_t m_attackBonus;
@@ -28,10 +31,17 @@ public:
     Weapon(Weapon&& other) noexcept = default;
     Weapon& operator=(const Weapon& other) = default;
     Weapon& operator=(Weapon&& other) noexcept = default;
-    ~Weapon() override;
+    ~Weapon() noexcept override;
 
     // Чисто виртуальный метод базы: своя логика применения.
     void Apply(Fighter& target) const override;
+
+    // Контракт интерфейса IEquipable: надеть оружие на бойца.
+    void Equip(Fighter& bearer) const override;
+
+    // Невиртуальный метод базы скрывается методом наследника: при вызове через
+    // указатель или ссылку на BaseItem выполнится версия базы (раннее связывание).
+    std::string_view GetKind() const;
 
     // Дополняет описание базового класса.
     std::string Describe() const override;

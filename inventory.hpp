@@ -37,15 +37,16 @@ public:
     ~Inventory() = default;
 
     // Принимает предмет во владение: параметр передаётся по значению,
-    // поэтому при отказе (инвентарь полон) предмет уничтожается вместе с параметром.
-    // Чтобы не потерять предмет, сначала проверяется IsFull().
-    [[nodiscard]] bool Add(std::unique_ptr<BaseItem> item);
+    // поэтому при отказе предмет уничтожается вместе с параметром.
+    // Нарушение правила (инвентарь полон) — исключение InventoryFullError.
+    void Add(std::unique_ptr<BaseItem> item);
 
     // Проверка правила: инвентарь заполнен, добавить предмет нельзя.
     [[nodiscard]] bool IsFull() const;
 
     // Кладёт глубокую копию предмета: копию делает сам предмет (Clone).
-    [[nodiscard]] bool AddClone(const BaseItem& item);
+    // Нарушение правила — исключение InventoryFullError.
+    void AddClone(const BaseItem& item);
 
     [[nodiscard]] std::size_t GetSize() const;
 

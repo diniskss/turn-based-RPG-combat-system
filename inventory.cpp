@@ -1,6 +1,9 @@
 #include "inventory.hpp"
 #include <algorithm>
 #include <iostream>
+#include <stdexcept>
+
+#include "errors.hpp"
 
 namespace combat
 {
@@ -11,25 +14,23 @@ Inventory::Inventory(std::string_view name)
     std::cout << "[Inventory] Created inventory '" << m_name << "' (max " << MAX_CAPACITY << ")\n";
 }
 
-bool Inventory::Add(std::unique_ptr<BaseItem> item)
+void Inventory::Add(std::unique_ptr<BaseItem> item)
 {
     // Правило: в инвентаре не больше MAX_CAPACITY предметов.
     // Предмет передан по значению: при отказе он уничтожается вместе с параметром.
     if (m_items.size() >= MAX_CAPACITY)
     {
-        std::cout << "[Inventory Error] '" << m_name << "' is full (max " << MAX_CAPACITY
-                  << "), item rejected\n";
-        return false;
+        throw InventoryFullError{ m_name };
     }
     if (!item)
     {
-        std::cout << "[Inventory Error] cannot add an empty item to '" << m_name << "'\n";
-        return false;
+        // Пустой указатель — ошибка программирования (std::logic_error),
+        // а не нарушение правил предметной области.
+        throw std::invalid_argument("cannot add an empty item to '" + m_name + "'");
     }
 
     std::cout << "[Inventory] '" << item->GetName() << "' added to '" << m_name << "'\n";
     m_items.push_back(std::move(item));
-    return true;
 }
 
 bool Inventory::IsFull() const
@@ -37,20 +38,17 @@ bool Inventory::IsFull() const
     return m_items.size() >= MAX_CAPACITY;
 }
 
-bool Inventory::AddClone(const BaseItem& item)
+void Inventory::AddClone(const BaseItem& item)
 {
     // Правило: в инвентаре не больше MAX_CAPACITY предметов.
     if (m_items.size() >= MAX_CAPACITY)
     {
-        std::cout << "[Inventory Error] '" << m_name << "' is full (max " << MAX_CAPACITY
-                  << "), clone of '" << item.GetName() << "' rejected\n";
-        return false;
+        throw InventoryFullError{ m_name };
     }
 
     // Виртуальный Clone(): копию нужного типа делает сам предмет.
     m_items.push_back(item.Clone());
     std::cout << "[Inventory] clone of '" << item.GetName() << "' added to '" << m_name << "'\n";
-    return true;
 }
 
 std::size_t Inventory::GetSize() const

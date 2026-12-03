@@ -29,7 +29,7 @@ public:
     Consumable(Consumable&& other) noexcept = default;
     Consumable& operator=(const Consumable& other) = default;
     Consumable& operator=(Consumable&& other) noexcept = default;
-    ~Consumable() override;
+    ~Consumable() noexcept override;
 
     // Чисто виртуальный метод базы: своя логика применения.
     void Apply(Fighter& target) const override;

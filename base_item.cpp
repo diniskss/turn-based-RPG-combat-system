@@ -84,9 +84,14 @@ BaseItem& BaseItem::operator=(BaseItem&& other) noexcept
     return *this;
 }
 
-BaseItem::~BaseItem()
+BaseItem::~BaseItem() noexcept
 {
     std::cout << "[BaseItem] ~BaseItem(): #" << m_itemNumber << " '" << m_name << "'\n";
+}
+
+std::string_view BaseItem::GetKind() const
+{
+    return "item";
 }
 
 std::string BaseItem::Describe() const
@@ -119,9 +124,11 @@ Effect& BaseItem::GetEffect()
     return *m_effect;
 }
 
-bool BaseItem::StoreCopyIn(Inventory& inventory) const
+void BaseItem::StoreCopyIn(Inventory& inventory) const
 {
-    return inventory.AddClone(*this);
+    // this: предмет передаёт себя (*this) инвентарю.
+    // Полный инвентарь создаёт исключение InventoryFullError.
+    inventory.AddClone(*this);
 }
 
 std::int32_t BaseItem::GetCreatedCount()

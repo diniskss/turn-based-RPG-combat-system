@@ -34,7 +34,7 @@ Consumable::Consumable(SharedEffectTag, const Consumable& other)
     std::cout << "[Consumable] Consumable(shallow copy) '" << GetName() << "'\n";
 }
 
-Consumable::~Consumable()
+Consumable::~Consumable() noexcept
 {
     std::cout << "[Consumable] ~Consumable() '" << GetName() << "'\n";
 }
