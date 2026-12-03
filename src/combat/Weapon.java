@@ -1,7 +1,7 @@
 package combat;
 
-/** Оружие: повышает атаку бойца. */
-public class Weapon extends BaseItem {
+/** Оружие: повышает атаку бойца. Реализует интерфейс Equipable. */
+public class Weapon extends BaseItem implements Equipable {
     private final int attackBonus;
 
     /** Конструктор по умолчанию: тренировочное оружие новичка. */
@@ -31,6 +31,19 @@ public class Weapon extends BaseItem {
     public void apply(Fighter target) {
         System.out.println("[Weapon] '" + getName() + "' is applied to fighter " + target.getId());
         target.increaseAttack(attackBonus);
+    }
+
+    /** Контракт интерфейса Equipable: надеть оружие на бойца. */
+    @Override
+    public void equip(Fighter bearer) {
+        System.out.println("[Weapon] '" + getName() + "' is equipped by fighter " + bearer.getId());
+        bearer.increaseAttack(attackBonus);
+    }
+
+    /** Вид предмета: версия наследника выбирается во время работы (позднее связывание). */
+    @Override
+    public String getKind() {
+        return "weapon";
     }
 
     /** Дополняет описание базового класса вызовом super.describe(). */
