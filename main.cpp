@@ -1,6 +1,7 @@
 #include <cstdint>
 #include <iostream>
 #include <memory>
+#include <string>
 #include <string_view>
 
 #include "armor.hpp"
@@ -9,6 +10,7 @@
 #include "demos.hpp"
 #include "effect.hpp"
 #include "gold.hpp"
+#include "hit_chance.hpp"
 #include "inventory.hpp"
 #include "weapon.hpp"
 
@@ -110,6 +112,20 @@ int main(int argc, char* argv[])
     std::cout << "through BaseItem&: " << *asArmor << "\n";
     std::cout << "through BaseItem&: " << *asPotion << "\n";
     stash.PrintContents();   // PrintContents тоже печатает предметы через operator<<
+
+    // ---------- 4. Шаблонная функция ----------
+    // Формула одна, а типы аргументов разные: int и double.
+    // Для каждого типа компилятор создаёт свою версию функции — инстанцирование.
+    PrintHeader("4. Function template HitChance (concept Numeric)");
+    std::cout << "int:    attack 37   vs defense 12  : " << combat::HitChance(37, 12)
+              << "% (HitChance<int>)\n";
+    std::cout << "double: attack 37.5 vs defense 12.5: " << combat::HitChance(37.5, 12.5)
+              << "% (HitChance<double>)\n";
+    // Три вызова, которые не компилируются. Концепт отклоняет неподходящий тип сразу
+    // и называет причину (constraints not satisfied).
+    // combat::HitChance(std::string{ "37" }, std::string{ "12" });   // строка — не число
+    // combat::HitChance(Gold{ 37 }, Gold{ 12 });                     // золото — значимый тип, но не число
+    // combat::HitChance(37, 12.5);                                    // типы разные: T не выводится однозначно
 
     std::cout << "\n=== Program finished ===\n";
     return 0;
