@@ -4,11 +4,13 @@
 #include <string>
 #include <string_view>
 
+#include "arsenal.hpp"
 #include "armor.hpp"
 #include "base_item.hpp"
 #include "consumable.hpp"
 #include "demos.hpp"
 #include "effect.hpp"
+#include "fighter.hpp"
 #include "gold.hpp"
 #include "hit_chance.hpp"
 #include "inventory.hpp"
@@ -39,6 +41,7 @@ int main(int argc, char* argv[])
     using combat::BaseItem;
     using combat::Consumable;
     using combat::Effect;
+    using combat::Fighter;
     using combat::Gold;
     using combat::Inventory;
     using combat::Weapon;
@@ -126,6 +129,43 @@ int main(int argc, char* argv[])
     // combat::HitChance(std::string{ "37" }, std::string{ "12" });   // строка — не число
     // combat::HitChance(Gold{ 37 }, Gold{ 12 });                     // золото — значимый тип, но не число
     // combat::HitChance(37, 12.5);                                    // типы разные: T не выводится однозначно
+
+    // ---------- 5. Шаблонный класс ----------
+    // Класс с параметром T: для каждого типа компилятор создаёт свой класс.
+    // Ограничение std::derived_from<T, IEquipable>: в арсенал кладут только экипируемое.
+    PrintHeader("5. Class template Arsenal<T> (T is derived from IEquipable)");
+    combat::Arsenal<Weapon> weapons("Weapons");
+    weapons.Add(std::make_unique<Weapon>("Fire Sword", 15, std::make_shared<Effect>("Bleeding", 3)));
+    weapons.Add(std::make_unique<Weapon>("Wooden Sword", 1, std::make_shared<Effect>("None", 0)));
+    combat::Arsenal<Armor> armors("Armors");
+    armors.Add(std::make_unique<Armor>("Knight Armor", 12, std::make_shared<Effect>("Protection", 2)));
+
+    // Тип известен точно: weapons[0] — это Weapon&, метод оружия доступен без dynamic_cast.
+    std::cout << weapons[0] << " (attack bonus " << weapons[0].GetAttackBonus() << ")\n";
+    std::cout << armors[0] << "\n";
+    const combat::Arsenal<Weapon>& view = weapons;   // константная ссылка: работает const operator[]
+    std::cout << view[1] << "\n";
+
+    // Обычные методы: и Add, и EquipAll работают с типом T, заданным при создании арсенала.
+    Fighter hero(1, 100, 50, 1, "Fireball", 20, 37, 12);
+    weapons.EquipAll(hero);   // контракт IEquipable: каждый предмет надевается сам
+    armors.EquipAll(hero);
+
+    // Общий арсенал: T — сам интерфейс. Шаблонный метод TakeAllFrom забирает предметы
+    // из арсеналов с более узким типом (его параметр U — наследник T).
+    combat::Arsenal<combat::IEquipable> general("General");
+    general.TakeAllFrom(weapons);   // U = Weapon — наследник IEquipable
+    general.TakeAllFrom(armors);    // U = Armor
+    std::cout << "general: " << general.GetSize() << ", weapons: " << weapons.GetSize()
+              << ", armors: " << armors.GetSize() << "\n";
+
+    // ReleaseAll отдаёт все предметы и оставляет арсенал пустым.
+    const auto released = general.ReleaseAll();
+    std::cout << "general after ReleaseAll: " << general.GetSize() << ", released " << released.size() << "\n";
+
+    // Две строки, которые не компилируются:
+    // weapons.TakeAllFrom(general);   // U = IEquipable не наследник Weapon
+    // combat::Arsenal<Consumable> potions("Potions");   // Consumable не реализует IEquipable
 
     std::cout << "\n=== Program finished ===\n";
     return 0;
