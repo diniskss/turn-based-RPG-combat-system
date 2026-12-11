@@ -67,6 +67,21 @@ public final class StaticPolymorphismDemo {
         // Ближайший аналог друга — член без модификатора: он виден всем классам пакета combat.
         // Показан в разделе 5: метод takeAllFrom читает поле items чужого арсенала.
 
+        // ---------- 4. Обобщённый метод ----------
+        // Формула одна, а типы аргументов разные: int и double.
+        // Ограничение T extends Number разрешает вызывать методы Number (doubleValue).
+        header("4. Generic method hitChance (T extends Number)");
+        System.out.println("int:    attack 37   vs defense 12  : "
+                + CombatMath.hitChance(37, 12) + "% (int is boxed into Integer)");
+        System.out.println("double: attack 37.5 vs defense 12.5: "
+                + CombatMath.hitChance(37.5, 12.5) + "%");
+        // В C++ вызов с разными типами не компилировался: T не выводится однозначно.
+        // В Java он проходит: компилятор подбирает общий тип Number.
+        System.out.println("mixed:  attack 37   vs defense 12.5: "
+                + CombatMath.hitChance(37, 12.5) + "% (T becomes Number)");
+        // Строка не подходит под ограничение Number: такой вызов не скомпилируется.
+        // CombatMath.hitChance("37", "12");
+
         // ---------- 5. Обобщённый класс ----------
         // Класс с параметром T: ограничение T extends Equipable разрешает класть только экипируемое.
         header("5. Generic class Arsenal<T extends Equipable>");
