@@ -81,6 +81,32 @@ std::vector<std::string> Inventory::FindByName(std::string_view query) const
     return found;
 }
 
+// Первая версия перегрузки: аргумент — строка, поиск по названию.
+const BaseItem* Inventory::Find(std::string_view name) const
+{
+    for (const auto& item : m_items)
+    {
+        if (item->GetName() == name)
+        {
+            return item.get();
+        }
+    }
+    return nullptr;
+}
+
+// Вторая версия перегрузки: аргумент — число, поиск по инвентарному номеру.
+const BaseItem* Inventory::Find(std::int32_t itemNumber) const
+{
+    for (const auto& item : m_items)
+    {
+        if (item->GetItemNumber() == itemNumber)
+        {
+            return item.get();
+        }
+    }
+    return nullptr;
+}
+
 void Inventory::SortByName()
 {
     // Сравнение строк: названия сортируются лексикографически.
