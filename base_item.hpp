@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <iosfwd>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -88,5 +89,13 @@ protected:
     // Общая часть описания: нужна наследникам для Describe(), но не остальному коду.
     [[nodiscard]] std::string Header() const;
 };
+
+// Вывод предмета в поток — свободная функция, а не метод: левый операнд у неё — поток.
+// Принимает ссылку на абстрактный BaseItem, поэтому один оператор печатает любой
+// предмет иерархии. Описание настоящего типа даёт виртуальный Describe():
+// сам оператор выбирается при компиляции по объявленному типу (BaseItem&),
+// а Describe — во время работы по фактическому типу объекта.
+// friend здесь не нужен: Describe() открытый.
+std::ostream& operator<<(std::ostream& out, const BaseItem& item);
 
 } // namespace combat

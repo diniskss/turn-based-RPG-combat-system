@@ -62,8 +62,8 @@ void Inventory::PrintContents() const
               << " of " << MAX_CAPACITY << ":\n";
     for (const auto& item : m_items)
     {
-        // Указатель на базовый класс: виртуальный Describe() вызывается у наследника.
-        std::cout << "  - " << item->Describe() << "\n";
+        // Указатель на базовый класс: operator<< печатает предмет через виртуальный Describe().
+        std::cout << "  - " << *item << "\n";
     }
 }
 

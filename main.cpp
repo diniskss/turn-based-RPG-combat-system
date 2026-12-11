@@ -52,8 +52,8 @@ int main(int argc, char* argv[])
 
     const BaseItem* byName = stash.Find("Knight Armor");   // аргумент — строка: поиск по названию
     const BaseItem* byNumber = stash.Find(1);              // аргумент — число: поиск по номеру
-    std::cout << "Find(\"Knight Armor\"): " << byName->Describe() << "\n";
-    std::cout << "Find(1):             " << byNumber->Describe() << "\n";
+    std::cout << "Find(\"Knight Armor\"): " << *byName << "\n";
+    std::cout << "Find(1):             " << *byNumber << "\n";
 
     // Версию выбирает тип аргумента, а не его значение: "1" — это название,
     // и предмета с таким названием в инвентаре нет.
@@ -69,12 +69,12 @@ int main(int argc, char* argv[])
     const Gold reward{ 25 };                   // награда за одну победу
     const Gold bonus{ 10 };
     const Gold earned = reward * 3 + bonus;   // 75 + 10 = 85: сначала operator*, затем operator+
-    std::cout << "reward * 3 + bonus: " << earned.GetAmount() << " gold\n";
-    std::cout << "3 * reward:           " << (3 * reward).GetAmount() << " gold\n";
+    std::cout << "reward * 3 + bonus: " << earned << "\n";
+    std::cout << "3 * reward:           " << 3 * reward << "\n";
 
     Gold purse{ 100 };
     purse += earned;                           // operator+= меняет сам кошелёк
-    std::cout << "purse after reward:   " << purse.GetAmount() << " gold\n";
+    std::cout << "purse after reward:   " << purse << "\n";
 
     std::cout << std::boolalpha;               // печатать true и false, а не 1 и 0
     const Gold price{ 185 };
@@ -89,6 +89,27 @@ int main(int argc, char* argv[])
     std::cout << "axe == twin (same name, effect and bonus): " << (axe == twin) << "\n";
     std::cout << "axe == starter:                          " << (axe == starter) << "\n";
     std::cout << "axe != starter (derived from ==):        " << (axe != starter) << "\n";
+
+    // ---------- 3. Дружественные функции ----------
+    // Оператор вывода не может быть методом: левый операнд у него — поток.
+    // Золоту нужен доступ к закрытому полю, поэтому класс объявляет оператор другом.
+    PrintHeader("3. Friend functions: operator<<");
+    std::cout << "purse through the friend operator<<: " << purse << "\n";
+
+    // Для иерархии предметов friend не нужен: Describe() открытый.
+    // Оператор принимает ссылку на абстрактный BaseItem, а описание настоящего
+    // типа даёт виртуальный Describe(): один и тот же оператор печатает
+    // и оружие, и броню, и зелье.
+    const std::unique_ptr<BaseItem> asWeapon = std::make_unique<Weapon>("Fire Sword", 15,
+                                                                        std::make_shared<Effect>("Bleeding", 3));
+    const std::unique_ptr<BaseItem> asArmor = std::make_unique<Armor>("Knight Armor", 12,
+                                                                      std::make_shared<Effect>("Protection", 2));
+    const std::unique_ptr<BaseItem> asPotion = std::make_unique<Consumable>("Health Potion", 40,
+                                                                            std::make_shared<Effect>("Regeneration", 2));
+    std::cout << "through BaseItem&: " << *asWeapon << "\n";
+    std::cout << "through BaseItem&: " << *asArmor << "\n";
+    std::cout << "through BaseItem&: " << *asPotion << "\n";
+    stash.PrintContents();   // PrintContents тоже печатает предметы через operator<<
 
     std::cout << "\n=== Program finished ===\n";
     return 0;
