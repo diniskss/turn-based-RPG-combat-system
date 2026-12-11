@@ -34,7 +34,7 @@ Armor::Armor(SharedEffectTag, const Armor& other)
     std::cout << "[Armor] Armor(shallow copy) '" << GetName() << "'\n";
 }
 
-Armor::~Armor()
+Armor::~Armor() noexcept
 {
     std::cout << "[Armor] ~Armor() '" << GetName() << "'\n";
 }
@@ -43,6 +43,19 @@ void Armor::Apply(Fighter& target) const
 {
     std::cout << "[Armor] '" << GetName() << "' is applied to fighter " << target.GetId() << "\n";
     target.IncreaseDefense(m_defenseBonus);
+}
+
+void Armor::Equip(Fighter& bearer) const
+{
+    // Контракт интерфейса: надеть броню — значит применить её бонус к защите.
+    std::cout << "[Armor] '" << GetName() << "' is equipped by fighter " << bearer.GetId() << "\n";
+    bearer.IncreaseDefense(m_defenseBonus);
+}
+
+std::string_view Armor::GetKind() const
+{
+    // Скрывает BaseItem::GetKind: выбирается по типу ссылки или указателя.
+    return "armor";
 }
 
 std::string Armor::Describe() const

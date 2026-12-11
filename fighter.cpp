@@ -1,5 +1,10 @@
 #include "fighter.hpp"
+
 #include <iostream>
+#include <stdexcept>
+
+#include "attack_style.hpp"
+#include "errors.hpp"
 
 namespace combat
 {
@@ -16,14 +21,44 @@ Fighter::Fighter(std::int32_t id, std::int32_t health, std::int32_t mana, std::i
     , m_attack(attack)
     , m_defense(defense)
     , m_spell(spellName, spellCost)   // Spell создаётся здесь, ДО тела конструктора
+    // Статическое конфигурирование по умолчанию: обычная атака.
+    // Подставить другой стиль можно и позже, методом SetAttackStyle.
+    , m_attackStyle(std::make_unique<NormalAttack>())
 {
     std::cout << "[Fighter] Created fighter ID: " << m_id << "\n";
 }
 
-Fighter::~Fighter()
+Fighter::~Fighter() noexcept
 {
-    // m_spell уничтожится автоматически ПОСЛЕ выполнения этого тела
+    // m_spell и m_attackStyle уничтожатся автоматически ПОСЛЕ выполнения этого тела
     std::cout << "[Fighter] Destroyed fighter ID: " << m_id << "\n";
+}
+
+void Fighter::SetAttackStyle(std::unique_ptr<IAttackStyle> style)
+{
+    if (!style)
+    {
+        // Пустой стиль — ошибка программирования, а не правил предметной области:
+        // нарушение, которого в правильной программе быть не должно (std::logic_error).
+        throw std::invalid_argument("attack style must not be empty");
+    }
+    std::cout << "[Fighter] ID: " << m_id << " attack style: '" << m_attackStyle->Name()
+              << "' -> '" << style->Name() << "'\n";
+    m_attackStyle = std::move(style);
+}
+
+std::string_view Fighter::AttackStyleName() const
+{
+    return m_attackStyle->Name();
+}
+
+void Fighter::Attack(Fighter& target)
+{
+    // Боец не решает сам, сколько урона наносить, — поручает это объекту поведения.
+    const auto damage = m_attackStyle->Damage(*this);
+    std::cout << "[Fighter] ID: " << m_id << " attacks fighter " << target.GetId()
+              << " with '" << m_attackStyle->Name() << "' style: " << damage << " damage\n";
+    target.TakeDamage(damage);
 }
 
 std::int32_t Fighter::GetId() const { return m_id; }
@@ -36,6 +71,12 @@ const Spell& Fighter::GetSpell() const { return m_spell; }
 
 void Fighter::TakeDamage(std::int32_t amount)
 {
+    // Правило: величина урона должна быть положительной.
+    if (amount <= 0)
+    {
+        throw InvalidAmountError{ amount };
+    }
+
     const auto oldHealth = m_health;
     m_health -= amount;
 
@@ -50,12 +91,11 @@ void Fighter::TakeDamage(std::int32_t amount)
 
 void Fighter::RestoreHealth(std::int32_t amount)
 {
-    // Правило: количество не бывает отрицательным, иначе «лечение» наносило бы урон
+    // Правило: количество не бывает отрицательным, иначе «лечение» наносило бы урон.
+    // Раньше действие молча отклонялось, теперь создаётся исключение.
     if (amount < 0)
     {
-        std::cout << "[Fighter Error] ID: " << m_id
-                  << " cannot restore a negative amount of health (Action rejected)\n";
-        return;
+        throw InvalidAmountError{ amount };
     }
 
     const auto oldHealth = m_health;
@@ -72,12 +112,10 @@ void Fighter::RestoreHealth(std::int32_t amount)
 
 void Fighter::RestoreMana(std::int32_t amount)
 {
-    // Правило: количество не бывает отрицательным
+    // Правило: количество не бывает отрицательным.
     if (amount < 0)
     {
-        std::cout << "[Fighter Error] ID: " << m_id
-                  << " cannot restore a negative amount of mana (Action rejected)\n";
-        return;
+        throw InvalidAmountError{ amount };
     }
 
     const auto oldMana = m_mana;
@@ -94,12 +132,10 @@ void Fighter::RestoreMana(std::int32_t amount)
 
 void Fighter::IncreaseAttack(std::int32_t bonus)
 {
-    // Правило: оружие повышает атаку, а не снижает
+    // Правило: оружие повышает атаку, а не снижает.
     if (bonus <= 0)
     {
-        std::cout << "[Fighter Error] ID: " << m_id
-                  << " attack bonus must be positive (Action rejected)\n";
-        return;
+        throw InvalidAmountError{ bonus };
     }
 
     const auto oldAttack = m_attack;
@@ -109,12 +145,10 @@ void Fighter::IncreaseAttack(std::int32_t bonus)
 
 void Fighter::IncreaseDefense(std::int32_t bonus)
 {
-    // Правило: броня повышает защиту, а не снижает
+    // Правило: броня повышает защиту, а не снижает.
     if (bonus <= 0)
     {
-        std::cout << "[Fighter Error] ID: " << m_id
-                  << " defense bonus must be positive (Action rejected)\n";
-        return;
+        throw InvalidAmountError{ bonus };
     }
 
     const auto oldDefense = m_defense;
@@ -122,23 +156,20 @@ void Fighter::IncreaseDefense(std::int32_t bonus)
     std::cout << "[Fighter] ID: " << m_id << " defense: " << oldDefense << " -> " << m_defense << "\n";
 }
 
-bool Fighter::CastSpell()
+void Fighter::CastSpell()
 {
     const auto cost = m_spell.GetManaCost();
 
-    // Правило: стоимость заклинания не может превышать текущий запас маны
+    // Правило: стоимость заклинания не может превышать текущий запас маны.
+    // Раньше метод возвращал false, теперь сообщает об ошибке исключением.
     if (m_mana < cost)
     {
-        std::cout << "[Fighter Error] ID: " << m_id
-                  << " cannot cast spell '" << m_spell.GetName() << "': required mana " << cost
-                  << ", available mana " << m_mana << " (Action rejected)\n";
-        return false;
+        throw NotEnoughManaError{ cost, m_mana };
     }
 
     m_mana -= cost;
     m_spell.Use();
     std::cout << "[Fighter] ID: " << m_id << " successfully cast spell. Remaining mana: " << m_mana << "\n";
-    return true;
 }
 
 } // namespace combat

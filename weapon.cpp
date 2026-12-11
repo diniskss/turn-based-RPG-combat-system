@@ -36,7 +36,7 @@ Weapon::Weapon(SharedEffectTag, const Weapon& other)
     std::cout << "[Weapon] Weapon(shallow copy) '" << GetName() << "'\n";
 }
 
-Weapon::~Weapon()
+Weapon::~Weapon() noexcept
 {
     std::cout << "[Weapon] ~Weapon() '" << GetName() << "'\n";
 }
@@ -45,6 +45,20 @@ void Weapon::Apply(Fighter& target) const
 {
     std::cout << "[Weapon] '" << GetName() << "' is applied to fighter " << target.GetId() << "\n";
     target.IncreaseAttack(m_attackBonus);
+}
+
+void Weapon::Equip(Fighter& bearer) const
+{
+    // Контракт интерфейса выполняется теми же действиями, что и Apply:
+    // надеть оружие — значит применить его бонус к атаке.
+    std::cout << "[Weapon] '" << GetName() << "' is equipped by fighter " << bearer.GetId() << "\n";
+    bearer.IncreaseAttack(m_attackBonus);
+}
+
+std::string_view Weapon::GetKind() const
+{
+    // Скрывает BaseItem::GetKind: выбирается по типу ссылки или указателя.
+    return "weapon";
 }
 
 std::string Weapon::Describe() const
