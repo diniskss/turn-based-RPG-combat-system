@@ -73,6 +73,33 @@ public class Inventory {
         return found;
     }
 
+    /**
+     * Перегрузка: имя действия одно — «найти», а ключи поиска разные.
+     * Версия выбирается при компиляции по типу аргумента, а не во время работы.
+     * Если предмета нет — null.
+     */
+
+    /** Поиск по названию (точное совпадение). */
+    public BaseItem find(String name) {
+        for (BaseItem item : items) {
+            // equals сравнивает содержимое строк, == сравнивал бы ссылки.
+            if (item.getName().equals(name)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /** Поиск по инвентарному номеру. */
+    public BaseItem find(int itemNumber) {
+        for (BaseItem item : items) {
+            if (item.getItemNumber() == itemNumber) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     /** Сортирует предметы по названию: работает стандартный Comparable предметов. */
     public void sortByName() {
         items.sort(BaseItem::compareTo);
