@@ -59,6 +59,49 @@ public final class StaticPolymorphismDemo {
         System.out.println("axe.equals(starter): " + axe.equals(starter));
         System.out.println("!axe.equals(starter): " + !axe.equals(starter));
 
+        // ---------- 3. Друзей нет: печать и доступ в пределах пакета ----------
+        header("3. No friends: describe() for printing, package access for sharing");
+        // Печать предмета в Java — обычный метод: describe() (ЛР 3) или toString().
+        // Ни оператора <<, ни друга класса в Java нет.
+        System.out.println("through the base reference: " + byNumber.describe());
+        // Ближайший аналог друга — член без модификатора: он виден всем классам пакета combat.
+        // Показан в разделе 5: метод takeAllFrom читает поле items чужого арсенала.
+
+        // ---------- 5. Обобщённый класс ----------
+        // Класс с параметром T: ограничение T extends Equipable разрешает класть только экипируемое.
+        header("5. Generic class Arsenal<T extends Equipable>");
+        Arsenal<Weapon> weapons = new Arsenal<>("Weapons");
+        weapons.add(new Weapon("Fire Sword", 15, new Effect("Bleeding", 3)));
+        weapons.add(new Weapon("Wooden Sword", 1, new Effect("None", 0)));
+        Arsenal<Armor> armors = new Arsenal<>("Armors");
+        armors.add(new Armor("Knight Armor", 12, new Effect("Protection", 2)));
+
+        // Тип известен точно: weapons.get(0) — это Weapon, метод оружия доступен без проверки типа.
+        System.out.println("weapons.get(0): " + weapons.get(0).describe()
+                + " (attack bonus " + weapons.get(0).getAttackBonus() + ")");
+        System.out.println("armors.get(0): " + armors.get(0).describe());
+
+        // Обычные методы: и add, и equipAll работают с типом T, заданным при создании арсенала.
+        Fighter hero = new Fighter(1, 100, 50, 1, 37, 12);
+        weapons.equipAll(hero);   // контракт Equipable: каждый предмет надевается сам
+        armors.equipAll(hero);
+
+        // Общий арсенал: T — сам интерфейс. Обобщённый метод takeAllFrom забирает предметы
+        // из арсеналов с более узким типом (его параметр U — наследник T).
+        Arsenal<Equipable> general = new Arsenal<>("General");
+        general.takeAllFrom(weapons);   // U = Weapon — наследник Equipable
+        general.takeAllFrom(armors);    // U = Armor
+        System.out.println("general: " + general.getSize() + ", weapons: " + weapons.getSize()
+                + ", armors: " + armors.getSize());
+
+        // Поле items без модификатора: любой класс пакета combat читает его напрямую.
+        System.out.println("package access: the demo reads general.items: "
+                + general.items.size() + " items");
+
+        // Две строки, которые не компилируются:
+        // weapons.takeAllFrom(general);   // U = Equipable не наследник Weapon
+        // Arsenal<Consumable> potions = new Arsenal<>("Potions");   // Consumable не реализует Equipable
+
         System.out.println("\n=== Program finished ===");
     }
 }
