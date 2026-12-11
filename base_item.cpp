@@ -141,4 +141,10 @@ std::string BaseItem::Header() const
     return "#" + std::to_string(m_itemNumber) + " '" + m_name + "'";
 }
 
+std::ostream& operator<<(std::ostream& out, const BaseItem& item)
+{
+    // Позднее связывание: для оружия выполнится Weapon::Describe(), для брони Armor::Describe().
+    return out << item.Describe();
+}
+
 } // namespace combat

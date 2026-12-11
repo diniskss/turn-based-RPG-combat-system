@@ -56,6 +56,16 @@ public:
     // Описания предметов, в названии которых встречается подстрока query.
     [[nodiscard]] std::vector<std::string> FindByName(std::string_view query) const;
 
+    // Перегрузка: имя действия одно — «найти», а ключи поиска разные.
+    // Версия выбирается при компиляции по типу аргумента, а не во время работы.
+    // Если предмета нет — nullptr.
+
+    // Поиск по названию (точное совпадение).
+    [[nodiscard]] const BaseItem* Find(std::string_view name) const;
+
+    // Поиск по инвентарному номеру.
+    [[nodiscard]] const BaseItem* Find(std::int32_t itemNumber) const;
+
     // Сортирует предметы по названию.
     void SortByName();
 };

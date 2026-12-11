@@ -62,8 +62,8 @@ void Inventory::PrintContents() const
               << " of " << MAX_CAPACITY << ":\n";
     for (const auto& item : m_items)
     {
-        // Указатель на базовый класс: виртуальный Describe() вызывается у наследника.
-        std::cout << "  - " << item->Describe() << "\n";
+        // Указатель на базовый класс: operator<< печатает предмет через виртуальный Describe().
+        std::cout << "  - " << *item << "\n";
     }
 }
 
@@ -79,6 +79,32 @@ std::vector<std::string> Inventory::FindByName(std::string_view query) const
         }
     }
     return found;
+}
+
+// Первая версия перегрузки: аргумент — строка, поиск по названию.
+const BaseItem* Inventory::Find(std::string_view name) const
+{
+    for (const auto& item : m_items)
+    {
+        if (item->GetName() == name)
+        {
+            return item.get();
+        }
+    }
+    return nullptr;
+}
+
+// Вторая версия перегрузки: аргумент — число, поиск по инвентарному номеру.
+const BaseItem* Inventory::Find(std::int32_t itemNumber) const
+{
+    for (const auto& item : m_items)
+    {
+        if (item->GetItemNumber() == itemNumber)
+        {
+            return item.get();
+        }
+    }
+    return nullptr;
 }
 
 void Inventory::SortByName()
