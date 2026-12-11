@@ -25,6 +25,11 @@ void Effect::SetDuration(std::int32_t duration)
     m_duration = duration < 0 ? 0 : duration;
 }
 
+bool Effect::operator==(const Effect& other) const
+{
+    return m_name == other.m_name && m_duration == other.m_duration;
+}
+
 std::string Effect::Describe() const
 {
     return m_name + " (" + std::to_string(m_duration) + " rounds)";
