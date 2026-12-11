@@ -11,9 +11,11 @@ g++ -std=c++17 -g *.cpp -o main
 
 В Windows: `.\main.exe` (PowerShell) или `main.exe` (cmd).
 
-## Java (ЛР 3–5): JDK 21
+## Java (ЛР 3–6): JDK 21
 
 ```
 javac -d out src/combat/*.java
 java -cp out combat.Main
 ```
+
+Без аргументов запускается демонстрация ЛР 6, `java -cp out combat.Main lab5` — демонстрация ЛР 5.
