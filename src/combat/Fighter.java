@@ -11,6 +11,10 @@ public class Fighter{
     private static final int DEFAULT_ATTACK = 10;
     private static final int DEFAULT_DEFENSE = 5;
 
+    // Объект поведения: стиль атаки. Боец не знает, какая реализация подставлена,
+    // — поведение меняется подменой объекта (конфигурирование).
+    private AttackStyle attackStyle = new NormalAttack();   // статическое конфигурирование по умолчанию
+
     private final int id;
     private int health;
     private int maxHealth;
@@ -54,6 +58,27 @@ public class Fighter{
     public int getSpellCount() { return spells.size(); }
     public int getAttack() { return attack; }
     public int getDefense() { return defense; }
+
+    /** Динамическое конфигурирование: подмена объекта поведения во время работы. */
+    public void setAttackStyle(AttackStyle newStyle) {
+        if (newStyle == null) {
+            // Ошибка программирования, а не правил предметной области.
+            throw new IllegalArgumentException("attack style must not be null");
+        }
+        System.out.println("[Fighter] ID: " + id + " attack style: '" + attackStyle.name()
+                + "' -> '" + newStyle.name() + "'");
+        attackStyle = newStyle;
+    }
+
+    public String getAttackStyleName() { return attackStyle.name(); }
+
+    /** Атака другого бойца: урон считает объект поведения. */
+    public void attack(Fighter target) {
+        int damage = attackStyle.damage(this);
+        System.out.println("[Fighter] ID: " + id + " attacks fighter " + target.getId()
+                + " with '" + attackStyle.name() + "' style: " + damage + " damage");
+        target.takeDamage(damage);
+    }
     public void setMaxHealth(int newMax) {
     if (newMax <= 0) {
         System.out.println("[Fighter Error] ID: " + id + " max HP must be positive");
@@ -64,12 +89,20 @@ public class Fighter{
 }
 
     public void takeDamage(int amount) {
+        // Правило: величина урона должна быть положительной.
+        if (amount <= 0) {
+            throw new InvalidAmountException(amount);
+        }
         int old = health;
         health = Math.max(0, health - amount);   // правило: HP не ниже 0
         System.out.println("[Fighter] ID: " + id + " took " + amount + " damage. HP: " + old + " -> " + health);
     }
 
     public void restoreHealth(int amount) {
+        // Правило: количество не бывает отрицательным, иначе «лечение» наносило бы урон.
+        if (amount < 0) {
+            throw new InvalidAmountException(amount);
+        }
         int old = health;
         if((health + amount) > maxHealth){
             health = maxHealth;
@@ -81,6 +114,10 @@ public class Fighter{
     }
 
     public void restoreMana(int amount){
+        // Правило: количество не бывает отрицательным.
+        if (amount < 0) {
+            throw new InvalidAmountException(amount);
+        }
         int old = mana;
         if((mana + amount) > maxMana){
             mana = maxMana;
@@ -94,8 +131,7 @@ public class Fighter{
     /** Применение к бойцу оружия и брони. Правила: предмет повышает параметр, а не снижает. */
     public void increaseAttack(int bonus){
         if (bonus <= 0) {
-            System.out.println("[Fighter Error] ID: " + id + " attack bonus must be positive (Action rejected)");
-            return;
+            throw new InvalidAmountException(bonus);
         }
         int old = attack;
         attack += bonus;
@@ -104,8 +140,7 @@ public class Fighter{
 
     public void increaseDefense(int bonus){
         if (bonus <= 0) {
-            System.out.println("[Fighter Error] ID: " + id + " defense bonus must be positive (Action rejected)");
-            return;
+            throw new InvalidAmountException(bonus);
         }
         int old = defense;
         defense += bonus;
@@ -116,22 +151,21 @@ public class Fighter{
         spells.add(new Spell(name, cost));
     }
 
-    public boolean castSpell(int index) {
+    public void castSpell(int index) {
         if (index < 0 || index >= spells.size()) {
             System.out.println("[Fighter Error] ID: " + id + " has no spell #" + index);
-            return false;
+            return;
         }
         Spell spell = spells.get(index);
         int cost = spell.getManaCost();
+        // Правило: стоимость заклинания не может превышать текущий запас маны.
+        // Раньше метод возвращал false, теперь сообщает об ошибке исключением.
         if (mana < cost) {
-            System.out.println("[Fighter Error] ID: " + id + " cannot cast '" + spell.getName()
-                    + "': required " + cost + ", available " + mana + " (Action rejected)");
-            return false;
+            throw new NotEnoughManaException(cost, mana);
         }
         mana -= cost;
         spell.use();
         System.out.println("[Fighter] ID: " + id + " successfully cast spell. Remaining mana: " + mana);
-        return true;
     }
     @Override
     public String toString() {

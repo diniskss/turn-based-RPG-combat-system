@@ -1,7 +1,6 @@
 package combat;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -25,33 +24,28 @@ public class Inventory {
         return items.size() >= MAX_CAPACITY;
     }
 
-    /** Правило: в инвентаре не больше MAX_CAPACITY предметов. */
-    public boolean add(BaseItem item) {
+    /** Правило: в инвентаре не больше MAX_CAPACITY предметов. Нарушение — исключение. */
+    public void add(BaseItem item) {
         if (isFull()) {
-            System.out.println("[Inventory Error] '" + name + "' is full (max " + MAX_CAPACITY + "), item rejected");
-            return false;
+            throw new InventoryFullException(name);
         }
         if (item == null) {
-            System.out.println("[Inventory Error] cannot add null to '" + name + "'");
-            return false;
+            // Ошибка программирования, а не правил предметной области.
+            throw new IllegalArgumentException("cannot add null to '" + name + "'");
         }
 
         items.add(item);
         System.out.println("[Inventory] '" + item.getName() + "' added to '" + name + "'");
-        return true;
     }
 
     /** Кладёт глубокую копию предмета: копию делает сам предмет (copy()). */
-    public boolean addClone(BaseItem item) {
+    public void addClone(BaseItem item) {
         if (isFull()) {
-            System.out.println("[Inventory Error] '" + name + "' is full (max " + MAX_CAPACITY
-                    + "), clone of '" + item.getName() + "' rejected");
-            return false;
+            throw new InventoryFullException(name);
         }
 
         items.add(item.copy());
         System.out.println("[Inventory] clone of '" + item.getName() + "' added to '" + name + "'");
-        return true;
     }
 
     public int getSize() {
@@ -79,9 +73,9 @@ public class Inventory {
         return found;
     }
 
-    /** Сортирует предметы по названию. */
+    /** Сортирует предметы по названию: работает стандартный Comparable предметов. */
     public void sortByName() {
-        items.sort(Comparator.comparing(BaseItem::getName));
+        items.sort(BaseItem::compareTo);
         System.out.println("[Inventory] '" + name + "' sorted by name");
     }
 }
