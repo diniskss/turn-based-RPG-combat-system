@@ -56,9 +56,8 @@ public class Arsenal<T extends Equipable> {
 
     /** Надевает все предметы стойки на бойца: работает контракт Equipable. */
     public void equipAll(Fighter bearer) {
-        for (T item : items) {
-            item.equip(bearer);
-        }
+        // Ручной цикл заменён forEach: каждый предмет надевается сам.
+        items.forEach(item -> item.equip(bearer));
     }
 
     /**
