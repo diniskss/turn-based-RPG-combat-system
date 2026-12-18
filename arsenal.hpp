@@ -4,6 +4,7 @@
 #include <concepts>
 #include <cstddef>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -80,12 +81,10 @@ public:
     }
 
     // Надевает все предметы стойки на бойца: работает контракт IEquipable.
+    // Ручной цикл заменён алгоритмом for_each.
     void EquipAll(Fighter& bearer) const
     {
-        for (const auto& item : m_items)
-        {
-            item->Equip(bearer);
-        }
+        std::ranges::for_each(m_items, [&bearer](const auto& item) { item->Equip(bearer); });
     }
 
     // Отдаёт все предметы и остаётся пустым.
@@ -103,10 +102,9 @@ public:
     void TakeAllFrom(Arsenal<U>& other)
     {
         auto taken = other.ReleaseAll();
-        for (auto& item : taken)
-        {
-            m_items.push_back(std::move(item));
-        }
+        // back_inserter при каждой записи вызывает m_items.push_back(...):
+        // элементы перемещаются, а не копируются — unique_ptr копировать нельзя.
+        std::ranges::move(taken, std::back_inserter(m_items));
         std::cout << "[Arsenal] '" << m_name << "' took from '" << other.GetName()
                   << "': " << taken.size() << "\n";
     }
