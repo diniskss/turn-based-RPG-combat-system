@@ -8,8 +8,10 @@ package combat;
  *
  * record — класс-значение: конструктор, equals, hashCode и toString компилятор создаёт сам,
  * поэтому сравнение по содержимому и печать здесь писать не нужно.
+ *
+ * С ЛР 7 золото — ещё и один из вариантов добычи ({@link Loot}): запись реализует sealed-интерфейс.
  */
-public record Gold(int amount) implements Comparable<Gold> {
+public record Gold(int amount) implements Comparable<Gold>, Loot {
     /** Компактный конструктор: правило — сумма золота не бывает отрицательной. */
     public Gold {
         amount = Math.max(0, amount);
