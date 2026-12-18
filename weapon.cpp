@@ -67,6 +67,14 @@ std::string Weapon::Describe() const
     return BaseItem::Describe() + ", weapon: attack +" + std::to_string(m_attackBonus);
 }
 
+bool Weapon::operator==(const Weapon& other) const
+{
+    // GetEffect() возвращает const Effect&, поэтому сравнение эффектов идёт
+    // через Effect::operator==.
+    return GetName() == other.GetName() && GetEffect() == other.GetEffect()
+           && m_attackBonus == other.m_attackBonus;
+}
+
 std::unique_ptr<BaseItem> Weapon::Clone() const
 {
     // Копию нужного типа делает сам предмет через конструктор копирования.
