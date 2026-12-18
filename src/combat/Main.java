@@ -2,11 +2,8 @@ package combat;
 
 public class Main {
     public static void main(String[] args) {
-        // Без аргументов запускается демонстрация ЛР 6, с аргументом lab5 — демонстрация ЛР 5.
-        if (args.length > 0 && "lab5".equals(args[0])) {
-            PolymorphismDemo.run();
-        } else {
-            StaticPolymorphismDemo.run();
-        }
+        // Программа запускает только демонстрацию ЛР 7 «Контейнеры, алгоритмы и лямбда-функции».
+        // Демонстрации ЛР 4, ЛР 5 и ЛР 6 остались в проекте, но отсюда не запускаются.
+        ContainersDemo.run();
     }
 }
