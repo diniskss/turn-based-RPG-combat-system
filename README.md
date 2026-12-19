@@ -17,3 +17,7 @@ g++ -std=c++17 -g *.cpp -o main
 javac -d out src/combat/*.java
 java -cp out combat.Main
 ```
+
+## UML-диаграммы (задание 3)
+
+Диаграмма вариантов использования и диаграмма классов — в [`docs/diagrams/`](docs/diagrams/): исходники draw.io в `src/`, экспорт PNG в `export/`, те же диаграммы на Mermaid в `mermaid/`.

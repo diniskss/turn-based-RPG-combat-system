@@ -1,0 +1,32 @@
+%% Задание 3. UML-диаграммы — диаграмма вариантов использования (Mermaid-версия для GitHub)
+%% Основной источник — ../src/use-case.drawio; здесь та же модель в автоматической раскладке.
+flowchart LR
+    player(["Игрок"])
+
+    subgraph sys["Ядро пошаговой боевой системы"]
+        direction LR
+        UC1(["Провести бой<br/>———<br/>extension points:<br/>ход союзного бойца"])
+        UC2(["Снарядить свиту"])
+        UC3(["Вести инвентарь свиты"])
+        UC4(["Применить заклинание"])
+        UC5(["Применить расходник"])
+        UC6(["Потратить очко действия"])
+    end
+
+    player --- UC1
+    player --- UC2
+    player --- UC3
+
+    UC1 -. «include» .-> UC6
+    UC4 -. «include» .-> UC6
+    UC5 -. «include» .-> UC6
+
+    UC4 -. "«extend» — {игрок выбрал заклинание}" .-> UC1
+    UC5 -. "«extend» — {игрок выбрал расходник}" .-> UC1
+
+    classDef base fill:#d5e8d4,stroke:#82b366
+    classDef ext fill:#dae8fc,stroke:#6c8ebf
+    classDef inc fill:#ffe6cc,stroke:#d79b00
+    class UC1,UC2,UC3 base
+    class UC4,UC5 ext
+    class UC6 inc
