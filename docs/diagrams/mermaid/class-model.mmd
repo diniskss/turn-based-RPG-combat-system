@@ -1,0 +1,117 @@
+%% Задание 3. UML-диаграммы — диаграмма классов (Mermaid-версия для GitHub)
+%% Основной источник — ../src/class-model.drawio; здесь та же модель в автоматической раскладке.
+%% Ромб стоит у целого: A *-- B читается «A — целое, B — часть».
+classDiagram
+    direction TB
+
+    class Battle {
+        -round: int = 0
+        -alliesAct: bool = true
+        +StartRound() void
+        +PassTurn() void
+        +IsOver() bool
+    }
+    class Suite {
+        -name: string
+        +AddFighter(Fighter fighter) void
+        +StartRound() void
+        +IsDefeated() bool
+        +InspectSuite() void
+    }
+    class Fighter {
+        -health: int
+        -maxHealth: int
+        -mana: int
+        -maxMana: int
+        -actionPoints: int
+        -attack: int
+        -defense: int
+        +Attack(Fighter target) void
+        +TakeDamage(int amount) void
+        +CastSpell(Fighter target) void
+        +ApplyEffect(Effect effect) void
+        +RestoreHealth(int amount) void
+        +RestoreMana(int amount) void
+        +IncreaseAttack(int bonus) void
+        +IncreaseDefense(int bonus) void
+        +GrantActionPoints(int n) void
+        +SpendActionPoint() void
+        +IsDefeated() bool
+    }
+    class Spell {
+        -name: string
+        -manaCost: int
+        -damage: int = 0
+        +Use() void
+    }
+    class Effect {
+        -name: string
+        -duration: int
+        +SetDuration(int duration) void
+        +Describe() string
+    }
+    class Inventory {
+        -name: string
+        -longEffectRounds: int = 3
+        +MAX_CAPACITY: int = 8$
+        +Add(BaseItem item) void
+        +Find(string name) BaseItem
+        +Find(int number) BaseItem
+        +SortByName() void
+        +IsFull() bool
+        +HasLongEffect() bool
+        +RemoveWithoutEffect() int
+        +RemoveIf(Predicate~BaseItem~ pred) int
+        +Remove(BaseItem item) int
+    }
+    class BaseItem {
+        <<abstract>>
+        -name: string
+        -itemNumber: int
+        +Apply(Fighter target)* void
+        +Describe() string
+        +Clone()* BaseItem
+    }
+    class IEquipable {
+        <<interface>>
+        +Equip(Fighter bearer) void
+    }
+    class Weapon {
+        -attackBonus: int
+        +Apply(Fighter target) void
+        +Equip(Fighter bearer) void
+        +Clone() BaseItem
+    }
+    class Armor {
+        -defenseBonus: int
+        +Apply(Fighter target) void
+        +Equip(Fighter bearer) void
+        +Clone() BaseItem
+    }
+    class Consumable {
+        -healAmount: int
+        +Apply(Fighter target) void
+        +Clone() BaseItem
+    }
+
+    Battle "0..*" --> "1" Suite : свита
+    Battle "0..*" --> "1..*" Fighter : противники
+    Suite "0..1" o-- "1..*" Fighter : бойцы
+    Suite "1" *-- "1" Inventory
+    Inventory "1" *-- "0..8" BaseItem : предметы
+    BaseItem "0..*" o-- "1" Effect : эффект
+    Fighter "1" *-- "1" Spell
+    Fighter "0..1" --> "0..*" Effect : эффекты
+    Spell "0..1" --> "0..1" Effect : накладывает
+    BaseItem ..> Fighter : use
+    %% Fighter ..> Fighter : use — цель атаки (Attack(target)); петля опущена: растягивает автоматическую раскладку, есть в class-model.drawio
+
+    Weapon --|> BaseItem
+    Armor --|> BaseItem
+    Consumable --|> BaseItem
+    Weapon ..|> IEquipable
+    Armor ..|> IEquipable
+
+    note for Fighter "Правила задания 2:\n{0 <= health <= maxHealth}\n{0 <= mana <= maxMana}\n{health = 0 ⇒ actionPoints = 0}\n{actionPoints >= 0}"
+    note for Spell "{mana >= spell.manaCost}"
+    note for IEquipable "{оружие и броня надеваются ровно\nна одного бойца; в слоте каждого\nвида — не более одного предмета}"
