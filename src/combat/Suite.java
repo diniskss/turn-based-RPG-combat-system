@@ -24,8 +24,7 @@ public class Suite {
 
     public void inspect(){
         System.out.println("[Suite] Inspecting '" + name + "'. Total fighters: " + fighters.size());
-        for (Fighter f : fighters) {
-            System.out.println(" - " + f);
-        }
+        // Ручной цикл заменён forEach: для каждого бойца отряда выполняется одна и та же печать.
+        fighters.forEach(f -> System.out.println(" - " + f));
     }
 }
