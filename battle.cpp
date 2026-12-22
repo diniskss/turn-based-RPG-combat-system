@@ -1,5 +1,6 @@
 #include "battle.hpp"
 #include <algorithm>
+#include <functional>
 #include <iostream>
 #include <ranges>
 #include <stdexcept>
@@ -46,61 +47,56 @@ void Battle::StartRound()
     m_turn = Side::Allies;
 }
 
+// Шаблонный метод: скелет любого хода союзника один и тот же —
+// проверки правил, само действие, списание очка действия. Конкретные действия
+// (Attack, CastSpell, UseItem) задают только шаг «что сделать».
+void Battle::PerformAction(Fighter& actor, const std::function<void()>& action)
+{
+    RequireAlliedAction(actor);
+    action();
+    actor.SpendActionPoint();
+}
+
 void Battle::Attack(Fighter& attacker, Fighter& target)
 {
-    RequireAlliedAction(attacker);
-    if (!IsEnemy(target))
+    PerformAction(attacker, [&]
     {
-        throw std::invalid_argument{ "fighter " + std::to_string(target.GetId()) + " is not an enemy" };
-    }
-    // Цель должна быть жива.
-    if (target.IsDefeated())
-    {
-        throw DefeatedFighterError{ target.GetId() };
-    }
-
-    attacker.Attack(target);
-    attacker.SpendActionPoint();
+        RequireAliveEnemy(target);
+        attacker.Attack(target);
+    });
 }
 
 void Battle::CastSpell(Fighter& caster, Fighter& target)
 {
-    RequireAlliedAction(caster);
-    if (!IsEnemy(target))
-    {
-        throw std::invalid_argument{ "fighter " + std::to_string(target.GetId()) + " is not an enemy" };
-    }
-    // Цель должна быть жива.
-    if (target.IsDefeated())
-    {
-        throw DefeatedFighterError{ target.GetId() };
-    }
-
     // Проверка маны происходит внутри CastSpell до списания ресурсов.
-    caster.CastSpell(target);
-    caster.SpendActionPoint();
+    PerformAction(caster, [&]
+    {
+        RequireAliveEnemy(target);
+        caster.CastSpell(target);
+    });
 }
 
 void Battle::UseItem(std::string_view itemName, Fighter& target)
 {
-    RequireAlliedAction(target);
-    const auto* item = m_suite.GetInventory().Find(itemName);
-    if (item == nullptr)
+    PerformAction(target, [&]
     {
-        throw ItemNotFoundError{ itemName, m_suite.GetInventory().GetName() };
-    }
-    // Расходником может быть только предмет класса Consumable.
-    if (dynamic_cast<const Consumable*>(item) == nullptr)
-    {
-        throw std::invalid_argument{ "item '" + std::string(itemName) + "' is not a consumable" };
-    }
+        const auto* item = m_suite.GetInventory().Find(itemName);
+        if (item == nullptr)
+        {
+            throw ItemNotFoundError{ itemName, m_suite.GetInventory().GetName() };
+        }
+        // Расходником может быть только предмет класса Consumable.
+        if (dynamic_cast<const Consumable*>(item) == nullptr)
+        {
+            throw std::invalid_argument{ "item '" + std::string(itemName) + "' is not a consumable" };
+        }
 
-    std::cout << "  fighter " << target.GetId() << " uses '" << item->GetName() << "' on himself\n";
-    item->Apply(target);
+        std::cout << "  fighter " << target.GetId() << " uses '" << item->GetName() << "' on himself\n";
+        item->Apply(target);
 
-    // Из инвентаря изымается ровно один экземпляр: предмет израсходован.
-    m_suite.GetInventory().Remove(*item);
-    target.SpendActionPoint();
+        // Из инвентаря изымается ровно один экземпляр: предмет израсходован.
+        m_suite.GetInventory().Remove(*item);
+    });
 }
 
 void Battle::PassTurn()
@@ -212,6 +208,19 @@ bool Battle::IsAlly(const Fighter& fighter) const
 bool Battle::IsEnemy(const Fighter& fighter) const
 {
     return std::ranges::any_of(m_enemies, [&fighter](const auto& enemy) { return enemy.get() == &fighter; });
+}
+
+// Цель — живой противник. Обе проверки идут до действия, поэтому отказ ничего не меняет.
+void Battle::RequireAliveEnemy(Fighter& target) const
+{
+    if (!IsEnemy(target))
+    {
+        throw std::invalid_argument{ "fighter " + std::to_string(target.GetId()) + " is not an enemy" };
+    }
+    if (target.IsDefeated())
+    {
+        throw DefeatedFighterError{ target.GetId() };
+    }
 }
 
 } // namespace combat

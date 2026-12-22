@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -57,8 +58,9 @@ public:
     // ход переходит к союзникам.
     void StartRound();
 
-    // Три акта хода союзника. Каждый проверяет правила, выполняет действие
-    // и списывает очко действия. Нарушение правила — исключение CombatError.
+    // Три акта хода союзника. Каждый задаёт только само действие; проверки правил
+    // и списание очка действия выполняет общий шаблонный метод PerformAction.
+    // Нарушение правила — исключение CombatError.
     void Attack(Fighter& attacker, Fighter& target);
     void CastSpell(Fighter& caster, Fighter& target);
     void UseItem(std::string_view itemName, Fighter& target);
@@ -80,9 +82,16 @@ public:
     void PrintStatus() const;
 
 private:
+    // Шаблонный метод: скелет любого хода союзника — проверки правил,
+    // действие, списание очка действия.
+    void PerformAction(Fighter& actor, const std::function<void()>& action);
+
     // Проверка перед действием союзника: идёт ход союзников, боец из свиты,
     // не повержен и имеет очко действия.
     void RequireAlliedAction(Fighter& actor);
+
+    // Цель — живой противник.
+    void RequireAliveEnemy(Fighter& target) const;
 
     // Есть ли боец среди живых союзников / противников.
     [[nodiscard]] bool IsAlly(const Fighter& fighter) const;

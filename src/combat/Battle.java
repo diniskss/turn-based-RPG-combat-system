@@ -66,41 +66,38 @@ public class Battle {
 
     // Базовая атака.
     public void attack(Fighter attacker, Fighter target) {
-        requireAlliedAction(attacker);
-        requireAliveEnemy(target);
-
-        attacker.attack(target);
-        attacker.spendActionPoint();
+        performAction(attacker, () -> {
+            requireAliveEnemy(target);
+            attacker.attack(target);
+        });
     }
 
-    // Заклинание.
+    // Заклинание. Проверка маны происходит внутри castSpell до списания ресурсов.
     public void castSpell(Fighter caster, Fighter target) {
-        requireAlliedAction(caster);
-        requireAliveEnemy(target);
-
-        // Проверка маны происходит внутри castSpell до списания ресурсов.
-        caster.castSpell(target);
-        caster.spendActionPoint();
+        performAction(caster, () -> {
+            requireAliveEnemy(target);
+            caster.castSpell(target);
+        });
     }
 
     // Расходник из инвентаря свиты.
     public void useItem(String itemName, Fighter target) {
-        requireAlliedAction(target);
-        BaseItem item = suite.getInventory().find(itemName);
-        if (item == null) {
-            throw new ItemNotFoundException(itemName, suite.getInventory().getName());
-        }
-        // Расходником может быть только предмет класса Consumable.
-        if (!(item instanceof Consumable)) {
-            throw new IllegalArgumentException("item '" + itemName + "' is not a consumable");
-        }
+        performAction(target, () -> {
+            BaseItem item = suite.getInventory().find(itemName);
+            if (item == null) {
+                throw new ItemNotFoundException(itemName, suite.getInventory().getName());
+            }
+            // Расходником может быть только предмет класса Consumable.
+            if (!(item instanceof Consumable)) {
+                throw new IllegalArgumentException("item '" + itemName + "' is not a consumable");
+            }
 
-        System.out.println("  fighter " + target.getId() + " uses '" + item.getName() + "' on himself");
-        item.apply(target);
+            System.out.println("  fighter " + target.getId() + " uses '" + item.getName() + "' on himself");
+            item.apply(target);
 
-        // Из инвентаря изымается ровно один экземпляр: предмет израсходован.
-        suite.getInventory().remove(item);
-        target.spendActionPoint();
+            // Из инвентаря изымается ровно один экземпляр: предмет израсходован.
+            suite.getInventory().remove(item);
+        });
     }
 
     /**
@@ -196,7 +193,16 @@ public class Battle {
         }
     }
 
-    // Цель — живой противник.
+    // Шаблонный метод: скелет любого хода союзника один и тот же —
+    // проверки правил, само действие, списание очка действия. Конкретные действия
+    // (attack, castSpell, useItem) задают только шаг «что сделать».
+    private void performAction(Fighter actor, Runnable action) {
+        requireAlliedAction(actor);
+        action.run();
+        actor.spendActionPoint();
+    }
+
+    // Цель — живой противник. Обе проверки идут до действия, поэтому отказ ничего не меняет.
     private void requireAliveEnemy(Fighter target) {
         boolean enemy = enemies.stream().anyMatch(f -> f == target);
         if (!enemy) {
