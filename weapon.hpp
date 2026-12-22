@@ -46,6 +46,12 @@ public:
     // Дополняет описание базового класса.
     std::string Describe() const override;
 
+    // Два оружия равны, если совпадают название, эффект и бонус атаки —
+    // та же формула, что в методе equals Java-части (ЛР 4).
+    // Инвентарный номер — идентичность предмета, в равенстве он не участвует.
+    // operator!= писать не нужно: в C++20 компилятор выводит его из ==.
+    [[nodiscard]] bool operator==(const Weapon& other) const;
+
     [[nodiscard]] std::unique_ptr<BaseItem> Clone() const override;
 
     [[nodiscard]] std::int32_t GetAttackBonus() const;

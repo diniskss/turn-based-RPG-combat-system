@@ -1,4 +1,5 @@
 #include "suite.hpp"
+#include <algorithm>
 #include <iostream>
 
 namespace combat
@@ -33,7 +34,8 @@ void Suite::AddFighter(const std::shared_ptr<Fighter>& fighter)
 void Suite::InspectSuite() const
 {
     std::cout << "[Suite] Inspecting suite '" << m_name << "'. Fighters: " << m_fighters.size() << "\n";
-    for (const auto& weak : m_fighters)
+    // Ручной цикл заменён алгоритмом: для каждого бойца отряда выполняется одна и та же проверка.
+    std::ranges::for_each(m_fighters, [](const std::weak_ptr<Fighter>& weak)
     {
         if (const auto fighter = weak.lock()) // lock() даёт shared_ptr или пустой
         {
@@ -43,7 +45,7 @@ void Suite::InspectSuite() const
         {
             std::cout << " - (fighter no longer exists)\n";
         }
-    }
+    });
 }
 
 } // namespace combat

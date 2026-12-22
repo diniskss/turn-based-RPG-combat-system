@@ -30,6 +30,9 @@ public:
     // Правило: длительность эффекта не бывает отрицательной
     void SetDuration(std::int32_t duration);
 
+    // Два эффекта равны, если совпадают название и длительность.
+    [[nodiscard]] bool operator==(const Effect& other) const;
+
     [[nodiscard]] std::string Describe() const;
 };
 
