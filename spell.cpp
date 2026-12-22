@@ -1,20 +1,30 @@
 #include "spell.hpp"
 #include <iostream>
+#include <stdexcept>
 
 namespace combat
 {
 
-Spell::Spell(std::string_view name, std::int32_t manaCost)
+Spell::Spell(std::string_view name, std::int32_t manaCost, std::int32_t damage,
+             std::shared_ptr<Effect> effect)
     : m_name(name)
     , m_manaCost(manaCost)
+    , m_damage(damage)
+    , m_effect(std::move(effect))
 {
-    std::cout << "[Spell] Created spell: " << m_name << "\n";
+    // Проверки данных, а не правил боя: заклинание с нулевой ценой или без урона —
+    // ошибка того, кто его создал.
+    if (m_manaCost <= 0)
+    {
+        throw std::invalid_argument{ "spell '" + std::string(name) + "': mana cost must be positive" };
+    }
+    if (m_damage <= 0)
+    {
+        throw std::invalid_argument{ "spell '" + std::string(name) + "': damage must be positive" };
+    }
 }
 
-Spell::~Spell()
-{
-    std::cout << "[Spell] Destroyed spell: " << m_name << "\n";
-}
+Spell::~Spell() = default;
 
 std::string_view Spell::GetName() const
 {
@@ -26,9 +36,25 @@ std::int32_t Spell::GetManaCost() const
     return m_manaCost;
 }
 
+std::int32_t Spell::GetDamage() const
+{
+    return m_damage;
+}
+
+bool Spell::HasEffect() const
+{
+    return m_effect != nullptr;
+}
+
+const Effect& Spell::GetEffect() const
+{
+    return *m_effect;
+}
+
 void Spell::Use() const
 {
-    std::cout << "[Spell] Using spell '" << m_name << "' (Cost: " << m_manaCost << ")\n";
+    std::cout << "  spell '" << m_name << "' is cast (cost " << m_manaCost << " mana, "
+              << m_damage << " damage)\n";
 }
 
 } // namespace combat

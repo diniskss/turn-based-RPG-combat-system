@@ -33,7 +33,6 @@ public abstract class BaseItem implements Comparable<BaseItem> {
         this.name = name;
         // У предмета всегда есть эффект: если эффект не задан, подставляется нейтральный «None».
         this.effect = (effect != null) ? effect : new Effect("None", 0);
-        System.out.println("[BaseItem] BaseItem(): #" + itemNumber + " '" + name + "'");
     }
 
     /** Глубокая копия: своё имя и свой экземпляр эффекта. */
@@ -58,7 +57,7 @@ public abstract class BaseItem implements Comparable<BaseItem> {
 
     /** В базе есть реализация: наследник может дополнить её (super.describe()) или заменить полностью. */
     public String describe() {
-        return header() + ", effect: " + effect;
+        return header() + ", effect: " + effect.describe();
     }
 
     /**

@@ -16,7 +16,6 @@ public final class Consumable extends BaseItem {
         super(name, effect);                    // конструктор базового класса — первой строкой
         // Правило: зелье восстанавливает здоровье, а не отнимает.
         this.healAmount = Math.max(0, healAmount);
-        System.out.println("[Consumable] Consumable('" + name + "'): restores +" + this.healAmount);
     }
 
     /** Конструктор копирования: глубокая копия. */
@@ -32,7 +31,6 @@ public final class Consumable extends BaseItem {
 
     @Override
     public void apply(Fighter target) {
-        System.out.println("[Consumable] '" + getName() + "' is applied to fighter " + target.getId());
         target.restoreHealth(healAmount);
     }
 

@@ -6,7 +6,7 @@ import java.util.function.Predicate;
 
 /**
  * Инвентарь: общее хранилище предметов свиты.
- * Содержит предметы и работает с ними только через ссылку на базовый класс.
+ * Владеет предметами и работает с ними только через ссылку на базовый класс.
  *
  * Коллекция — ArrayList&lt;BaseItem&gt;: в нём лежат объекты разных классов иерархии
  * (Weapon, Armor, Consumable), и все они проходят через ссылку на базовый класс.
@@ -15,78 +15,67 @@ import java.util.function.Predicate;
  * делают методы коллекций и Stream API.
  */
 public class Inventory {
-    /** Правило предметной области: в инвентаре не больше MAX_CAPACITY предметов. */
+    // Правило предметной области: в инвентаре не больше MAX_CAPACITY предметов.
     public static final int MAX_CAPACITY = 8;
-
-    /** Порог «долгого» эффекта, если для инвентаря не задан другой. */
-    public static final int DEFAULT_LONG_EFFECT_ROUNDS = 3;
 
     private final String name;
     private final List<BaseItem> items = new ArrayList<>();
 
-    /** Правило предметной области: эффект дольше этого числа раундов считается долгим. */
-    private final int longEffectRounds;
-
     public Inventory(String name) {
-        this(name, DEFAULT_LONG_EFFECT_ROUNDS);   // this(...) — другой конструктор этого же класса
-    }
-
-    /** longEffectRounds — порог долгого эффекта для этого инвентаря. */
-    public Inventory(String name, int longEffectRounds) {
         this.name = name;
-        this.longEffectRounds = Math.max(0, longEffectRounds);
-        System.out.println("[Inventory] Created inventory '" + name + "' (max " + MAX_CAPACITY + ")");
     }
 
-    /** Проверка правила: инвентарь заполнен, добавить предмет нельзя. */
+    public String getName() {
+        return name;
+    }
+
+    // Проверка правила: инвентарь заполнен, добавить предмет нельзя.
     public boolean isFull() {
         return items.size() >= MAX_CAPACITY;
     }
 
-    /** Правило: в инвентаре не больше MAX_CAPACITY предметов. Нарушение — исключение. */
+    // Принимает предмет во владение. Нарушение правила (инвентарь полон) — InventoryFullException.
     public void add(BaseItem item) {
-        if (isFull()) {
-            throw new InventoryFullException(name);
-        }
         if (item == null) {
             // Ошибка программирования, а не правил предметной области.
             throw new IllegalArgumentException("cannot add null to '" + name + "'");
         }
-
-        items.add(item);
-        System.out.println("[Inventory] '" + item.getName() + "' added to '" + name + "'");
-    }
-
-    /** Кладёт глубокую копию предмета: копию делает сам предмет (copy()). */
-    public void addClone(BaseItem item) {
         if (isFull()) {
             throw new InventoryFullException(name);
         }
 
+        System.out.println("  '" + item.getName() + "' added to '" + name + "' ("
+                + (items.size() + 1) + " of " + MAX_CAPACITY + ")");
+        items.add(item);
+    }
+
+    // Кладёт глубокую копию предмета: копию делает сам предмет (copy()).
+    public void addClone(BaseItem item) {
+        if (isFull()) {
+            throw new InventoryFullException(name);
+        }
         items.add(item.copy());
-        System.out.println("[Inventory] clone of '" + item.getName() + "' added to '" + name + "'");
+    }
+
+    // Изымает один предмет (например, израсходованный расходник).
+    // Возвращает, был ли такой предмет в инвентаре. Предметы различаются по инвентарному номеру.
+    public boolean remove(BaseItem item) {
+        return items.removeIf(owned -> owned.getItemNumber() == item.getItemNumber());
     }
 
     public int getSize() {
         return items.size();
     }
 
-    /** Порог долгого эффекта этого инвентаря. */
-    public int getLongEffectRounds() {
-        return longEffectRounds;
-    }
-
-    /** Полиморфизм: describe() выбирается по фактическому типу предмета. */
+    // Полиморфизм: describe() выбирается по фактическому типу предмета.
     public void printContents() {
-        System.out.println("[Inventory] '" + name + "' contains " + items.size() + " of " + MAX_CAPACITY + ":");
-        // Ручной цикл печати заменён forEach: describe() вызывается у наследника (ссылка на базовый класс).
+        System.out.println("Inventory '" + name + "' contains " + items.size() + " of " + MAX_CAPACITY + ":");
         items.forEach(item -> System.out.println("  - " + item.describe()));
     }
 
-    /** Описания предметов, в названии которых встречается подстрока query. */
+    // Описания предметов, в названии которых встречается подстрока query.
     public List<String> findByName(String query) {
         // Stream ленив: фильтр и преобразование выполняются только при toList().
-        // contains: входит ли подстрока в название (в C++ — find и npos).
         return items.stream()
                 .filter(item -> item.getName().contains(query))
                 .map(BaseItem::describe)
@@ -99,17 +88,16 @@ public class Inventory {
      * Если предмета нет — null.
      */
 
-    /** Поиск по названию (точное совпадение). */
-    public BaseItem find(String name) {
+    // Поиск по названию (точное совпадение).
+    public BaseItem find(String itemName) {
         // findFirst возвращает Optional; orElse(null) даёт null, если ничего не нашлось.
-        // equals сравнивает содержимое строк, == сравнивал бы ссылки.
         return items.stream()
-                .filter(item -> item.getName().equals(name))
+                .filter(item -> item.getName().equals(itemName))
                 .findFirst()
                 .orElse(null);
     }
 
-    /** Поиск по инвентарному номеру. */
+    // Поиск по инвентарному номеру.
     public BaseItem find(int itemNumber) {
         return items.stream()
                 .filter(item -> item.getItemNumber() == itemNumber)
@@ -117,38 +105,25 @@ public class Inventory {
                 .orElse(null);
     }
 
-    /** Сортирует предметы по названию. */
+    // Сортирует предметы по названию: у BaseItem есть compareTo по названию (Comparable).
     public void sortByName() {
-        // Правило сравнения — лямбда: сравниваются названия, а не сами предметы.
-        items.sort((left, right) -> left.getName().compareTo(right.getName()));
-        System.out.println("[Inventory] '" + name + "' sorted by name");
+        items.sort(null);   // null — «сравнивай естественным порядком», как {} в C++
+        System.out.println("Inventory '" + name + "' is sorted by name");
     }
 
-    /**
-     * Подборка предметов: новая коллекция со ссылками на те же предметы.
-     * Удаление предметов инвентарём её не меняет, но ссылки из старой подборки
-     * на удалённые предметы больше не нужны — создайте подборку заново.
-     */
+    // Подборка без передачи владения: новая коллекция со ссылками на те же предметы.
     public List<BaseItem> items() {
-        return new ArrayList<>(items);
+        return List.copyOf(items);
     }
 
-    /** Есть ли предмет с долгим эффектом (дольше longEffectRounds раундов). */
-    public boolean hasLongEffect() {
-        // Лямбде нужно поле этого объекта — longEffectRounds: она читает его через this,
-        // как лямбда с захватом [this] в C++.
-        return items.stream().anyMatch(item -> item.getEffect().getDuration() > longEffectRounds);
-    }
-
-    /** Убирает предметы без эффекта (0 раундов) и возвращает, сколько их было. */
+    // Убирает предметы без эффекта (0 раундов) и возвращает, сколько их было.
     public int removeWithoutEffect() {
-        // removeIf — аналог remove_if + erase: удаляет элементы, для которых предикат вернул true.
         int before = items.size();
         items.removeIf(item -> item.getEffect().getDuration() == 0);
         return before - items.size();
     }
 
-    /** Убирает предметы, для которых предикат возвращает true, и возвращает, сколько их было. */
+    // Убирает предметы, для которых предикат возвращает true, и возвращает, сколько их было.
     public int removeIf(Predicate<BaseItem> predicate) {
         int before = items.size();
         items.removeIf(predicate);

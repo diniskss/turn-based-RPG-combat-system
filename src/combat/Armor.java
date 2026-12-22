@@ -13,7 +13,6 @@ public class Armor extends BaseItem implements Equipable {
         super(name, effect);                    // конструктор базового класса — первой строкой
         // Правило: броня повышает защиту, а не снижает.
         this.defenseBonus = Math.max(0, defenseBonus);
-        System.out.println("[Armor] Armor('" + name + "'): defense +" + this.defenseBonus);
     }
 
     /** Конструктор копирования: глубокая копия. */
@@ -29,14 +28,12 @@ public class Armor extends BaseItem implements Equipable {
 
     @Override
     public void apply(Fighter target) {
-        System.out.println("[Armor] '" + getName() + "' is applied to fighter " + target.getId());
         target.increaseDefense(defenseBonus);
     }
 
     /** Контракт интерфейса Equipable: надеть броню на бойца. */
     @Override
     public void equip(Fighter bearer) {
-        System.out.println("[Armor] '" + getName() + "' is equipped by fighter " + bearer.getId());
         bearer.increaseDefense(defenseBonus);
     }
 

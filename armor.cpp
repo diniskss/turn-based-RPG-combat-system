@@ -1,5 +1,4 @@
 #include "armor.hpp"
-#include <iostream>
 
 #include "fighter.hpp"
 
@@ -11,7 +10,6 @@ Armor::Armor()
     : BaseItem("Cloth Shirt", std::make_shared<Effect>("None", 0))
     , m_defenseBonus(1)
 {
-    std::cout << "[Armor] Armor(): default '" << GetName() << "'\n";
 }
 
 Armor::Armor(std::string_view name, std::int32_t defenseBonus, std::shared_ptr<Effect> effect)
@@ -19,36 +17,24 @@ Armor::Armor(std::string_view name, std::int32_t defenseBonus, std::shared_ptr<E
     : BaseItem(name, std::move(effect))
     , m_defenseBonus(defenseBonus < 0 ? 0 : defenseBonus)
 {
-    // Правило: броня повышает защиту, а не снижает.
-    if (defenseBonus < 0)
-    {
-        std::cout << "[Armor Error] negative defense bonus replaced with 0\n";
-    }
-    std::cout << "[Armor] Armor('" << GetName() << "'): defense +" << m_defenseBonus << "\n";
 }
 
 Armor::Armor(SharedEffectTag, const Armor& other)
     : BaseItem(SharedEffectTag{}, other)
     , m_defenseBonus(other.m_defenseBonus)
 {
-    std::cout << "[Armor] Armor(shallow copy) '" << GetName() << "'\n";
 }
 
-Armor::~Armor() noexcept
-{
-    std::cout << "[Armor] ~Armor() '" << GetName() << "'\n";
-}
+Armor::~Armor() noexcept = default;
 
 void Armor::Apply(Fighter& target) const
 {
-    std::cout << "[Armor] '" << GetName() << "' is applied to fighter " << target.GetId() << "\n";
     target.IncreaseDefense(m_defenseBonus);
 }
 
 void Armor::Equip(Fighter& bearer) const
 {
     // Контракт интерфейса: надеть броню — значит применить её бонус к защите.
-    std::cout << "[Armor] '" << GetName() << "' is equipped by fighter " << bearer.GetId() << "\n";
     bearer.IncreaseDefense(m_defenseBonus);
 }
 

@@ -13,7 +13,6 @@ public class Weapon extends BaseItem implements Equipable {
         super(name, effect);                    // конструктор базового класса — первой строкой
         // Правило: оружие повышает атаку, а не снижает.
         this.attackBonus = Math.max(0, attackBonus);
-        System.out.println("[Weapon] Weapon('" + name + "'): attack +" + this.attackBonus);
     }
 
     /** Конструктор копирования: глубокая копия. */
@@ -29,14 +28,12 @@ public class Weapon extends BaseItem implements Equipable {
 
     @Override
     public void apply(Fighter target) {
-        System.out.println("[Weapon] '" + getName() + "' is applied to fighter " + target.getId());
         target.increaseAttack(attackBonus);
     }
 
     /** Контракт интерфейса Equipable: надеть оружие на бойца. */
     @Override
     public void equip(Fighter bearer) {
-        System.out.println("[Weapon] '" + getName() + "' is equipped by fighter " + bearer.getId());
         bearer.increaseAttack(attackBonus);
     }
 
