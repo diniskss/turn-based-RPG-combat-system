@@ -1,5 +1,6 @@
 #include "base_item.hpp"
-#include <iostream>
+
+#include <ostream>
 
 #include "fighter.hpp"
 #include "inventory.hpp"
@@ -13,7 +14,6 @@ BaseItem::BaseItem(std::string_view name, std::shared_ptr<Effect> effect)
     // У предмета всегда есть эффект: если эффект не задан, подставляется нейтральный «None».
     , m_effect(effect ? std::move(effect) : std::make_shared<Effect>("None", 0))
 {
-    std::cout << "[BaseItem] BaseItem(): #" << m_itemNumber << " '" << m_name << "'\n";
 }
 
 BaseItem::BaseItem(const BaseItem& other)
@@ -22,10 +22,8 @@ BaseItem::BaseItem(const BaseItem& other)
     , m_name(other.m_name)
     // Глубокая копия: свой экземпляр эффекта, а не общий указатель на чужой.
     , m_effect(other.m_effect ? std::make_shared<Effect>(*other.m_effect)
-                              : std::make_shared<Effect>("None", 0))
+                               : std::make_shared<Effect>("None", 0))
 {
-    std::cout << "[BaseItem] BaseItem(copy): #" << other.m_itemNumber
-              << " -> #" << m_itemNumber << " '" << m_name << "'\n";
 }
 
 BaseItem::BaseItem(SharedEffectTag, const BaseItem& other)
@@ -34,8 +32,6 @@ BaseItem::BaseItem(SharedEffectTag, const BaseItem& other)
     // Поверхностная копия: копируется только указатель, эффект остаётся общим.
     , m_effect(other.m_effect)
 {
-    std::cout << "[BaseItem] BaseItem(shallow copy): #" << other.m_itemNumber
-              << " -> #" << m_itemNumber << " '" << m_name << "'\n";
 }
 
 BaseItem::BaseItem(BaseItem&& other) noexcept
@@ -45,7 +41,6 @@ BaseItem::BaseItem(BaseItem&& other) noexcept
     , m_effect(std::move(other.m_effect))
 {
     other.m_itemNumber = 0;
-    std::cout << "[BaseItem] BaseItem(move): #" << m_itemNumber << " '" << m_name << "'\n";
 }
 
 BaseItem& BaseItem::operator=(const BaseItem& other)
@@ -53,12 +48,9 @@ BaseItem& BaseItem::operator=(const BaseItem& other)
     // this: проверка самоприсваивания — item = item ничего не копирует.
     if (this == &other)
     {
-        std::cout << "[BaseItem] operator=(copy): self-assignment detected, nothing to copy\n";
         return *this;
     }
 
-    std::cout << "[BaseItem] operator=(copy): #" << other.m_itemNumber
-              << " -> #" << m_itemNumber << "\n";
     m_name = other.m_name;
     // Глубокое присваивание: свой экземпляр эффекта, старый освобождается присваиванием.
     m_effect = other.m_effect ? std::make_shared<Effect>(*other.m_effect)
@@ -70,9 +62,6 @@ BaseItem& BaseItem::operator=(const BaseItem& other)
 
 BaseItem& BaseItem::operator=(BaseItem&& other) noexcept
 {
-    std::cout << "[BaseItem] operator=(move): #" << other.m_itemNumber
-              << " -> #" << m_itemNumber << "\n";
-
     if (this != &other)
     {
         m_itemNumber = other.m_itemNumber;
@@ -84,10 +73,7 @@ BaseItem& BaseItem::operator=(BaseItem&& other) noexcept
     return *this;
 }
 
-BaseItem::~BaseItem() noexcept
-{
-    std::cout << "[BaseItem] ~BaseItem(): #" << m_itemNumber << " '" << m_name << "'\n";
-}
+BaseItem::~BaseItem() noexcept = default;
 
 std::string_view BaseItem::GetKind() const
 {
@@ -126,7 +112,7 @@ Effect& BaseItem::GetEffect()
 
 void BaseItem::StoreCopyIn(Inventory& inventory) const
 {
-    // this: предмет передаёт себя (*this) инвентарю.
+    // this: предмет передаёт себя (*this) инвентарю, а инвентарь кладёт его копию.
     // Полный инвентарь создаёт исключение InventoryFullError.
     inventory.AddClone(*this);
 }

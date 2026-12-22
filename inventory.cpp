@@ -1,5 +1,4 @@
 #include "inventory.hpp"
-#include <algorithm>
 #include <iostream>
 #include <stdexcept>
 
@@ -8,29 +7,33 @@
 namespace combat
 {
 
-Inventory::Inventory(std::string_view name, std::int32_t longEffectRounds)
+Inventory::Inventory(std::string_view name)
     : m_name(name)
-    , m_longEffectRounds(longEffectRounds < 0 ? 0 : longEffectRounds)
 {
-    std::cout << "[Inventory] Created inventory '" << m_name << "' (max " << MAX_CAPACITY << ")\n";
+}
+
+std::string_view Inventory::GetName() const
+{
+    return m_name;
 }
 
 void Inventory::Add(std::unique_ptr<BaseItem> item)
 {
-    // Правило: в инвентаре не больше MAX_CAPACITY предметов.
-    // Предмет передан по значению: при отказе он уничтожается вместе с параметром.
-    if (m_items.size() >= MAX_CAPACITY)
-    {
-        throw InventoryFullError{ m_name };
-    }
     if (!item)
     {
         // Пустой указатель — ошибка программирования (std::logic_error),
         // а не нарушение правил предметной области.
         throw std::invalid_argument("cannot add an empty item to '" + m_name + "'");
     }
+    // Правило: в инвентаре не больше MAX_CAPACITY предметов.
+    // Предмет передан по значению: при отказе он уничтожается вместе с параметром.
+    if (m_items.size() >= MAX_CAPACITY)
+    {
+        throw InventoryFullError{ m_name };
+    }
 
-    std::cout << "[Inventory] '" << item->GetName() << "' added to '" << m_name << "'\n";
+    std::cout << "  '" << item->GetName() << "' added to '" << m_name << "' ("
+              << m_items.size() + 1 << " of " << MAX_CAPACITY << ")\n";
     m_items.push_back(std::move(item));
 }
 
@@ -49,7 +52,15 @@ void Inventory::AddClone(const BaseItem& item)
 
     // Виртуальный Clone(): копию нужного типа делает сам предмет.
     m_items.push_back(item.Clone());
-    std::cout << "[Inventory] clone of '" << item.GetName() << "' added to '" << m_name << "'\n";
+    std::cout << "  clone of '" << item.GetName() << "' added to '" << m_name << "'\n";
+}
+
+bool Inventory::Remove(const BaseItem& item)
+{
+    // Предметы различаются по инвентарному номеру: удаляется ровно тот, что передан.
+    const auto removed = std::erase_if(m_items, [&item](const auto& owned)
+                                       { return owned->GetItemNumber() == item.GetItemNumber(); });
+    return removed > 0;
 }
 
 std::size_t Inventory::GetSize() const
@@ -57,16 +68,10 @@ std::size_t Inventory::GetSize() const
     return m_items.size();
 }
 
-std::int32_t Inventory::GetLongEffectRounds() const
-{
-    return m_longEffectRounds;
-}
-
 void Inventory::PrintContents() const
 {
-    std::cout << "[Inventory] '" << m_name << "' contains " << m_items.size()
+    std::cout << "Inventory '" << m_name << "' contains " << m_items.size()
               << " of " << MAX_CAPACITY << ":\n";
-    // Ручной цикл печати заменён алгоритмом for_each.
     // Указатель на базовый класс: operator<< печатает предмет через виртуальный Describe().
     std::ranges::for_each(m_items, [](const auto& item) { std::cout << "  - " << *item << "\n"; });
 }
@@ -102,11 +107,10 @@ const BaseItem* Inventory::Find(std::int32_t itemNumber) const
 
 void Inventory::SortByName()
 {
-    // Сравнение строк: названия сортируются лексикографически.
     // Правило сравнения — по умолчанию (меньше), а проекция говорит, что сравниваются названия,
     // а не сами unique_ptr.
     std::ranges::sort(m_items, {}, [](const auto& item) { return item->GetName(); });
-    std::cout << "[Inventory] '" << m_name << "' sorted by name\n";
+    std::cout << "Inventory '" << m_name << "' is sorted by name\n";
 }
 
 std::vector<const BaseItem*> Inventory::Items() const
@@ -117,14 +121,6 @@ std::vector<const BaseItem*> Inventory::Items() const
     const auto rawPointers = m_items | std::views::transform([](const auto& item) { return item.get(); });
     std::ranges::copy(rawPointers, std::back_inserter(pointers));
     return pointers;
-}
-
-bool Inventory::HasLongEffect() const
-{
-    // Лямбде нужно поле этого объекта — m_longEffectRounds, поэтому она захватывает this.
-    // this — указатель на объект, а не его копия.
-    return std::ranges::any_of(m_items, [this](const auto& item)
-                               { return item->GetEffect().GetDuration() > m_longEffectRounds; });
 }
 
 std::size_t Inventory::RemoveWithoutEffect()

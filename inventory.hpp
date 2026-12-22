@@ -4,7 +4,6 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
-#include <iterator>
 #include <memory>
 #include <ranges>
 #include <string>
@@ -31,28 +30,21 @@ public:
     // Правило предметной области: в инвентаре не больше MAX_CAPACITY предметов.
     static constexpr std::size_t MAX_CAPACITY = 8;
 
-    // Порог «долгого» эффекта, если для инвентаря не задан другой.
-    static constexpr std::int32_t DEFAULT_LONG_EFFECT_ROUNDS = 3;
-
 private:
     std::string m_name;
     std::vector<std::unique_ptr<BaseItem>> m_items;
 
-    // Правило предметной области: эффект дольше этого числа раундов считается долгим.
-    std::int32_t m_longEffectRounds;
-
 public:
-    // longEffectRounds — порог долгого эффекта для этого инвентаря.
-    explicit Inventory(std::string_view name,
-                       std::int32_t longEffectRounds = DEFAULT_LONG_EFFECT_ROUNDS);
+    explicit Inventory(std::string_view name);
 
-    // Правило пяти: все пять операций указаны явно.
-    // Копировать инвентарь нельзя: каждый предмет принадлежит ровно одному инвентарю.
+    // Копировать инвентарь нельзя: каждый предмет принадлежит ровно одному инвентару.
     Inventory(const Inventory&) = delete;
     Inventory(Inventory&&) noexcept = default;
     Inventory& operator=(const Inventory&) = delete;
     Inventory& operator=(Inventory&&) noexcept = default;
     ~Inventory() = default;
+
+    [[nodiscard]] std::string_view GetName() const;
 
     // Принимает предмет во владение: параметр передаётся по значению,
     // поэтому при отказе предмет уничтожается вместе с параметром.
@@ -66,10 +58,11 @@ public:
     // Нарушение правила — исключение InventoryFullError.
     void AddClone(const BaseItem& item);
 
-    [[nodiscard]] std::size_t GetSize() const;
+    // Изымает один предмет (например, израсходованный расходник) и уничтожает его.
+    // Возвращает, был ли такой предмет в инвентаре.
+    bool Remove(const BaseItem& item);
 
-    // Порог долгого эффекта этого инвентаря.
-    [[nodiscard]] std::int32_t GetLongEffectRounds() const;
+    [[nodiscard]] std::size_t GetSize() const;
 
     // Полиморфизм: Describe() выбирается по фактическому типу предмета.
     void PrintContents() const;
@@ -92,13 +85,9 @@ public:
 
     // Подборка без передачи владения: обычные указатели на все предметы.
     // Инвентарь остаётся владельцем, подборка только смотрит на предметы.
-    // Добавление и сортировка предметы не перемещают (vector хранит unique_ptr),
-    // но удаление их уничтожает: после RemoveWithoutEffect и RemoveIf указатели
+    // Удаление предметов уничтожает их: после Remove и RemoveIf указатели
     // на удалённые предметы недействительны — создайте подборку заново.
     [[nodiscard]] std::vector<const BaseItem*> Items() const;
-
-    // Есть ли предмет с долгим эффектом (дольше m_longEffectRounds раундов).
-    [[nodiscard]] bool HasLongEffect() const;
 
     // Убирает предметы без эффекта (0 раундов) и возвращает, сколько их было.
     // Удалённые предметы уничтожаются: инвентарь ими владел.
